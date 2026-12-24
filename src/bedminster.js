@@ -160,7 +160,7 @@
 
   E.level('bedminster', {
     tag: 'BEDMINSTER', area: 'home', zones, ambient, music: () => (F.won ? 'dusk' : 'home'),
-    start() { F = S.f; W.def.time = 'day'; p.x = 21; p.z = 37.5; p.y = 0; p.yaw = p.camYaw = Math.PI; },
+    start() { F = S.f; S.has.pipe = true; W.def.time = 'day'; p.x = 21; p.z = 37.5; p.y = 0; p.yaw = p.camYaw = Math.PI; },
     setup() { people(); placeSpots(); },
     begin: arrive,
     respawn() { if (hyp(21 - p.x, 33 - p.z) > 14) { p.x = X(23.6); p.z = Z(37.4); } },

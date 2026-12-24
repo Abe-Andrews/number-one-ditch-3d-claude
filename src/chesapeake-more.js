@@ -34,13 +34,15 @@
     const wall = (ax, c, dir, a0, a1) => {
       const holes = (o.doors || []).filter((d) => d[0] === ax + dir).sort((p, q) => p[1] - q[1]), seg = (u0, u1, v0, v1, m, col) => { if (u1 <= u0) return; b.use(m, col); b.poly(ax === 'x' ? (dir > 0 ? [[c, v0, u1], [c, v0, u0], [c, v1, u0], [c, v1, u1]] : [[c, v0, u0], [c, v0, u1], [c, v1, u1], [c, v1, u0]]) : dir > 0 ? [[u0, v0, c], [u1, v0, c], [u1, v1, c], [u0, v1, c]] : [[u1, v0, c], [u0, v0, c], [u0, v1, c], [u1, v1, c]], 0.5); };
       const put = (u0, u1, v0, v1) => { const k = o.low || 0; if (k && v0 < k) { seg(u0, u1, v0, k, o.lowMat || 'wallp', o.lowCol); seg(u0, u1, k, v1, o.mat || 'wallp', o.col); } else seg(u0, u1, v0, v1, o.mat || 'wallp', o.col); }; let a = a0; for (const d of holes) { put(a, d[1], 0, h); put(d[1], d[2], d[3], h); a = d[2]; } put(a, a1, 0, h);
-      const t = dir * -0.6; if (ax === 'x') W.box(Math.min(c, c + t), a0, Math.max(c, c + t), a1, 9, -1, { see: true }); else W.box(a0, Math.min(c, c + t), a1, Math.max(c, c + t), 9, -1, { see: true });
+      const t = dir * -(o.t || 0.6), col = (u0, u1) => { if (u1 <= u0) return; if (ax === 'x') W.box(Math.min(c, c + t), u0, Math.max(c, c + t), u1, 9, -1, { see: true }); else W.box(u0, Math.min(c, c + t), u1, Math.max(c, c + t), 9, -1, { see: true }); }; let u = a0; for (const d of holes) if (d[4]) { col(u, d[1]); u = d[2]; } col(u, a1); // (doors with a fifth part are open: you can walk through)
     };
     wall('x', x0, 1, z0, z1); wall('x', x1, -1, z0, z1); wall('z', z0, 1, x0, x1); wall('z', z1, -1, x0, x1); b.use(o.floor, o.floorCol || '#ffffff'); b.poly([[x0, 0, z1], [x1, 0, z1], [x1, 0, z0], [x0, 0, z0]], o.ft || 0.4); b.use(o.cmat || 'wallp', o.ceil || '#eceae4'); b.poly([[x0, h, z0], [x1, h, z0], [x1, h, z1], [x0, h, z1]], 0.4); W.box(x0 - 1, z0 - 1, x1 + 1, z1 + 1, 0, -1);
   }
   const indoors = (o) => Object.assign({ sun: W.sun(-40, 40), sunC: [0.5, 0.42, 0.32], skyA: [0.62, 0.56, 0.54], gndA: [0.46, 0.36, 0.28], fog: [0.2, 0.15, 0.15], fogSun: [0.2, 0.15, 0.12], fogR: [400, 900], zen: [0.05, 0.04, 0.05], hor: [0.07, 0.05, 0.06], cloudL: [0.07, 0.05, 0.06], cloudD: [0.05, 0.04, 0.05], sunD: [0, 0, 0], cov: [0], expo: 0.8, bloom: 0.14, bloomT: 1.5, sat: 1.08, rays: 0, lamp: 1, near: 2.9 }, o);
   // furniture, standing at (x, z), 1.2 times life size like the condo's
   const placer = (b, K = 1.2) => (n, x, z, ry = 0, solid, o = {}) => { const s = K * (o.s || 1); if (o.hy) { o.hy /= s; o.htop /= s; } b.at(M.trs(x, (o.y || 0) * K, z, ry, 0, 0, s), () => (typeof n === 'string' ? Fn[n] : n)(b, o)); if (solid) { const t = Math.abs(sn(ry)) > 0.7, [a, c] = (t ? [solid[1], solid[0]] : solid).map((v) => v * K); W.box(x - a, z - c, x + a, z + c, (o.top || 1) * K, -0.1, { see: true }); } };
+
+  Object.assign(B, { room, indoors, placer });
 
   // ================================================================ the storage room
   {

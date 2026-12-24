@@ -20,6 +20,7 @@
   const tone = (f, t, d, type, v, to, bus) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); env(g, t, d, v); o.connect(g); g.connect(bus || sfx); o.start(t); o.stop(t + d + 0.02); };
   const noise = (t, d, v, f, bus, type = 'bandpass') => { const s = ctx.createBufferSource(), g = ctx.createGain(), l = ctx.createBiquadFilter(); s.buffer = noiseBuf; l.type = type; l.frequency.value = f; l.Q.value = 0.8; env(g, t, d, v); s.connect(l); l.connect(g); g.connect(bus || sfx); s.start(t, Math.random() * 0.8); s.stop(t + d + 0.02); };
   const FX = {
+    text: (t) => { tone(988, t, 0.06, 'sine', 0.2); tone(1319, t + 0.06, 0.12, 'sine', 0.2); }, slip: (t) => { [[70, 0], [69, 0.16], [68, 0.32], [67, 0.48]].forEach(([n, d], i) => { tone(N(n), t + d, i > 2 ? 0.7 : 0.16, 'sawtooth', 0.12, i > 2 ? N(60) : 0); tone(N(n - 12), t + d, i > 2 ? 0.7 : 0.16, 'square', 0.09, i > 2 ? N(48) : 0); }); noise(t, 0.3, 0.4, 300, 0, 'lowpass'); },
     blip: (t) => tone(1046, t, 0.025, 'square', 0.05), menu: (t) => tone(784, t, 0.04, 'square', 0.08),
     select: (t) => { tone(784, t, 0.05, 'square', 0.09); tone(1175, t + 0.05, 0.08, 'square', 0.09); },
     swing: (t) => { noise(t, 0.16, 0.5, 1800); tone(260, t, 0.1, 'triangle', 0.15, 700); }, spin: (t) => { for (let i = 0; i < 3; i++) noise(t + i * 0.13, 0.18, 0.5, 1400 + i * 500); tone(200, t, 0.45, 'triangle', 0.16, 900); },
@@ -28,7 +29,7 @@
     tooth: (t) => { tone(1568, t, 0.07, 'triangle', 0.2); tone(2093, t + 0.05, 0.16, 'triangle', 0.2); }, heart: (t) => [72, 76, 79].forEach((n, i) => tone(N(n), t + i * 0.05, 0.12, 'triangle', 0.18)),
     door: (t) => { noise(t, 0.15, 0.4, 500); tone(150, t, 0.12, 'triangle', 0.2); }, bump: (t) => { tone(120, t, 0.09, 'square', 0.12, 60); noise(t, 0.05, 0.2, 500); }, dash: (t) => { noise(t, 0.2, 0.4, 1500); tone(180, t, 0.15, 'triangle', 0.14, 420); },
     cluck: (t) => { tone(620, t, 0.05, 'square', 0.05, 520); tone(560, t + 0.08, 0.05, 'square', 0.05, 480); }, bawk: (t) => { tone(500, t, 0.18, 'sawtooth', 0.09, 900); tone(820, t + 0.14, 0.16, 'square', 0.06, 430); },
-    boom: (t) => { noise(t, 0.6, 0.9, 400, 0, 'lowpass'); noise(t, 0.25, 0.4, 2500); tone(110, t, 0.45, 'sine', 0.5, 35); }, fuse: (t) => noise(t, 0.05, 0.1, 7000), yell: (t) => { tone(330, t, 0.35, 'sawtooth', 0.08, 520); tone(247, t, 0.35, 'square', 0.05, 392); }, growl: (t) => { for (let i = 0; i < 7; i++) tone(74 + Math.random() * 22, t + i * 0.09, 0.12, 'sawtooth', 0.22, 52); noise(t, 0.6, 0.35, 260); },
+    boom: (t) => { noise(t, 0.6, 0.9, 400, 0, 'lowpass'); noise(t, 0.25, 0.4, 2500); tone(110, t, 0.45, 'sine', 0.5, 35); }, clank: (t) => { tone(1900, t, 0.16, 'square', 0.1, 1500); tone(2750, t, 0.24, 'sine', 0.16, 2500); noise(t, 0.05, 0.3, 5200); }, fuse: (t) => noise(t, 0.05, 0.1, 7000), yell: (t) => { tone(330, t, 0.35, 'sawtooth', 0.08, 520); tone(247, t, 0.35, 'square', 0.05, 392); }, growl: (t) => { for (let i = 0; i < 7; i++) tone(74 + Math.random() * 22, t + i * 0.09, 0.12, 'sawtooth', 0.22, 52); noise(t, 0.6, 0.35, 260); },
     no: (t) => { tone(659, t, 0.09, 'square', 0.1); tone(440, t + 0.09, 0.3, 'square', 0.12, 330); tone(110, t, 0.35, 'sine', 0.5, 45); noise(t, 0.25, 0.4, 900); }, weak: (t) => { tone(420, t, 0.1, 'triangle', 0.1); tone(330, t + 0.1, 0.16, 'triangle', 0.08, 280); }, ready: (t) => { tone(1318, t, 0.08, 'triangle', 0.2); tone(1976, t + 0.06, 0.25, 'triangle', 0.2); },
     bell: (t) => [0, 0.18, 0.36].forEach((d) => { tone(1568, t + d, 0.5, 'triangle', 0.14); tone(2349, t + d, 0.3, 'sine', 0.06); }), jump: (t) => tone(300, t, 0.13, 'triangle', 0.13, 560), land: (t) => noise(t, 0.07, 0.25, 320), pop: (t) => { noise(t, 0.05, 0.9, 2600); tone(900, t, 0.07, 'square', 0.12, 160); },
     fanfare: (t) => [[67, 0], [71, 0.12], [74, 0.24], [79, 0.36], [78, 0.62], [79, 0.76]].forEach(([n, d], i) => { tone(N(n), t + d, i > 2 ? 0.5 : 0.2, 'triangle', 0.24); tone(N(n - 12), t + d, 0.25, 'square', 0.05); }),
@@ -42,7 +43,7 @@
     cricket: (t) => { for (let i = 0; i < 4; i++) tone(4300, t + i * 0.045, 0.03, 'sine', 0.018, 0, amb); },
   };
   A.sfx = (n) => { if (ctx && FX[n]) FX[n](ctx.currentTime + 0.001); };
-  const VO = { Nate: [165, 'triangle'], Mikey: [262, 'triangle'], Michelle: [330, 'triangle'], Lily: [392, 'triangle'], Dad: [118, 'triangle'], Abe: [131, 'triangle'], Anette: [294, 'triangle'], 'Paul McCartney Lady': [233, 'triangle'], Golfer: [147, 'sawtooth'], Server: [220, 'triangle'], Diner: [196, 'triangle'] };
+  const VO = { Hannah: [311, 'triangle'], Doron: [104, 'triangle'], Ben: [175, 'triangle'], 'Prof. Sunderlin': [139, 'triangle'], 'Prof. Carley': [300, 'triangle'], 'Jack Braun': [185, 'triangle'], Bismarck: [147, 'triangle'], Vendor: [208, 'triangle'], Gus: [110, 'triangle'], 'Dr. Nataro': [123, 'triangle'], 'Campus Safety': [128, 'triangle'], Brooks: [196, 'triangle'], 'Pyro Pete': [120, 'triangle'], Superfan: [220, 'triangle'], Attendant: [156, 'triangle'], 'Grandma Rose': [277, 'triangle'], 'Big Earl': [87, 'triangle'], Referee: [175, 'triangle'], Lemonade: [349, 'triangle'], Carny: [139, 'triangle'], 'El EEENGLISH': [98, 'triangle'], Nate: [165, 'triangle'], Mikey: [262, 'triangle'], Michelle: [330, 'triangle'], Lily: [392, 'triangle'], Dad: [118, 'triangle'], Abe: [131, 'triangle'], Anette: [294, 'triangle'], 'Paul McCartney Lady': [233, 'triangle'], Golfer: [147, 'sawtooth'], Server: [220, 'triangle'], Diner: [196, 'triangle'] };
   A.voice = (who) => { if (!ctx) return; const v = VO[who] || [520, 'sine']; const f = v[0] * (0.9 + Math.random() * 0.24); tone(f, ctx.currentTime, 0.055, v[1], VO[who] ? 0.17 : 0.05, f * 0.86); };
 
   // ---- the Bedminster theme, from the 2-D game: plucked melody, a second voice, soft chords, a bass
@@ -58,12 +59,12 @@
   function tick() {
     if (!ctx || !song) return; const s16 = 60 / song.bpm / 4, { mel, bas, ch } = song;
     while (next < ctx.currentTime + 0.25) {
-      const k = step % 128, bar = k >> 4, rep = Math.floor(step / 128), t = next, soft = song.soft, dr = song.drive;
+      const B = song.bar || 16, TT = B * ch.length, k = step % TT, bar = Math.floor(k / B), rep = Math.floor(step / TT), t = next, soft = song.soft, dr = song.drive;
       for (const [a, m, l] of mel) if (a === k) { if (dr) { const f = N(m + (rep % 4 === 3 ? 12 : 0)); tone(f, t, l * s16 * 0.95, 'square', 0.075, 0, mus); tone(f * 1.006, t, l * s16 * 0.95, 'sawtooth', 0.06, 0, mus); tone(f / 2, t, l * s16, 'triangle', 0.12, 0, mus); } else pluck(m + (rep % 4 === 3 ? 12 : 0), t, l * s16, soft ? 0.15 : 0.2); }
       for (const [a, m, l] of bas) if (a === k) { tone(N(m), t, l * s16 * 1.1, 'triangle', 0.32, 0, mus); if (dr) tone(N(m), t, l * s16 * 0.8, 'sawtooth', 0.07, 0, mus); }
-      const c = ch[bar]; if (k % 16 === 0) c.forEach((m) => pad(m, t, 16 * s16, 0.026 + (rep % 2) * 0.012));
+      const c = ch[bar]; if (k % B === 0) c.forEach((m) => pad(m, t, B * s16, 0.026 + (rep % 2) * 0.012));
       if (k % 2 === 0 && (rep % 4 || soft)) { const q = [0, 1, 2, 1, 2, 1, 2, 1][(k >> 1) % 8]; pluck(c[q % c.length] + 12, t + (k % 4 ? 0.012 : 0), s16 * 2, soft ? 0.04 : 0.055); }
-      if (!soft && (rep > 0 || dr)) { if (k % 8 === 4) noise(t, dr ? 0.12 : 0.05, dr ? 0.3 : 0.09, dr ? 2200 : 5200, mus); if (k % 2 === 0) noise(t, 0.025, k % 4 ? 0.03 : 0.05, 8800, mus); if (k % 16 === 0 || k % 16 === 10 || dr && k % 8 === 0) tone(dr ? 120 : 96, t, 0.16, 'sine', dr ? 0.55 : 0.3, 46, mus); }
+      if (B === 12) { if (k % 12 === 0) tone(96, t, 0.16, 'sine', 0.3, 46, mus); else if (k % 4 === 0) noise(t, 0.05, 0.08, 5200, mus); } else if (!soft && (rep > 0 || dr)) { if (k % 8 === 4) noise(t, dr ? 0.12 : 0.05, dr ? 0.3 : 0.09, dr ? 2200 : 5200, mus); if (k % 2 === 0) noise(t, 0.025, k % 4 ? 0.03 : 0.05, 8800, mus); if (k % 16 === 0 || k % 16 === 10 || dr && k % 8 === 0) tone(dr ? 120 : 96, t, 0.16, 'sine', dr ? 0.55 : 0.3, 46, mus); }
       next += s16; step++;
     }
   }

@@ -328,7 +328,7 @@
   E.level('chesapeake', {
     tag: 'CHESAPEAKE', area: 'street', zones, tick, ambient, draw, enter, music: (id) => (id === 'street' || id === 'golf' ? 'home' : 'house'),
     start() {
-      F = S.f; plants = []; bus = null; rings = []; balls = []; C.through = false; S.has = {}; S.x = 'box'; S.water = 1; S.strikes = 0; p.x = X(52); p.z = Z(2.5); p.y = 0; p.yaw = p.camYaw = -PI / 2;
+      F = S.f; plants = []; bus = null; rings = []; balls = []; C.through = false; S.has = { pipe: true }; S.x = 'box'; S.water = 1; S.strikes = 0; p.x = X(52); p.z = Z(2.5); p.y = 0; p.yaw = p.camYaw = -PI / 2;
       const mk = (k, n, area, pose) => { const a = A[k] = new Actor(n, 0, 0, 0, pose); a.area = area; return a; }; mk('Abe', 'abe', 'street').on = false; mk('Anette', 'anette', 'street', 'stern'); mk('Server', 'server', 'toroIn'); mk('Diner', 'diner1', 'toroIn'); mk('Diner2', 'diner2', 'toroIn'); mk('Diner3', 'diner3', 'toroIn'); mk(L, 'paulLady', 'toroIn').hold('bass').rig.held[0].hide = true; mk('Golfer', 'golferA', 'golf').hold('club'); mk('Golfer2', 'golferB', 'golf').hold('club'); mk('Golfer3', 'golferC', 'golf').hold('club');
       place(A.Anette, 'street', -9.2, -19.4, 1.3); A.Anette.greet = A.Abe.greet = A.Server.greet = function () { return hyp(this.x - p.x, this.z - p.z) < 3.2; }; const r = A.Romulus = new Dog(); place(r, 'condo', IX(2.1), IZ(10.75), 0.6, 0.15); const l = A.Lily = new Actor('lily', p.x + 1.4, p.z + 0.8, -PI / 2); G.follow = l;
     },

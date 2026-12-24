@@ -12,7 +12,7 @@
     const S = 256, N = 5, c = E.canvas(S * N, S), x = c.getContext('2d');
     for (let k = 0; k < N; k++) {
       x.save(); x.beginPath(); x.rect(k * S, 0, S, S); x.clip(); x.translate(k * S, 0); x.lineCap = x.lineJoin = 'round';
-      x.fillStyle = o.skin; x.fillRect(0, 0, S, S);
+      x.fillStyle = o.skin; x.fillRect(0, 0, S, S); if (o.paint) o.paint(x, k);
       for (const s of [-1, 1]) { const px = 128 + s * 66, g = x.createRadialGradient(px, 176, 4, px, 176, 27); g.addColorStop(0, '#ff8f7c'); g.addColorStop(1, '#ff8f7c00'); x.globalAlpha = o.blushA || 0.5; x.fillStyle = g; x.fillRect(px - 30, 140, 60, 70); x.globalAlpha = 1; }
       if (o.freckles) { x.fillStyle = '#d98f6a'; for (const s of [-1, 1]) for (const [u, v] of [[52, 168], [64, 174], [73, 166]]) { x.beginPath(); x.arc(128 + s * u, v, 2.7, 0, TAU); x.fill(); } }
       const ey = o.eyeY || 131, ex = o.eyeX || 29, w = o.eyeW || 19, h = (o.eyeH || 31) * (k === 3 ? 1.14 : 1), line = o.lash || '#2e1c1c';
@@ -20,7 +20,8 @@
         x.save(); x.translate(128 + s * ex, ey);
         if (k === 1 || k === 4) { x.strokeStyle = line; x.lineWidth = 7; x.beginPath(); if (k === 1) { x.moveTo(-w + 1, 6); x.quadraticCurveTo(0, 17, w - 1, 6); } else { x.moveTo(-w + 1, 9); x.quadraticCurveTo(0, -16, w - 1, 9); } x.stroke(); } else {
           x.beginPath(); x.ellipse(0, 0, w, h, 0, 0, TAU); x.fillStyle = '#ffffff'; x.fill(); x.save(); x.clip(); const q = k === 3 ? 0.68 : 1, ix = -s * 5; // big, simple, friendly eyes
-          x.fillStyle = o.eyes; x.beginPath(); x.ellipse(ix, 4, 14.5 * q, 21 * q, 0, 0, TAU); x.fill(); x.fillStyle = '#16101c'; x.beginPath(); x.ellipse(ix, 4, 8.6 * q, 14 * q, 0, 0, TAU); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(ix + 4, -5, 4.6, 6.4, 0, 0, TAU); x.fill(); x.restore();
+          if (o.swirl || o.dizzy && k === 3) { x.strokeStyle = o.swirl ? '#a02830' : '#2a2030'; x.lineWidth = 4.6; x.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * TAU * 2.6; x.lineTo(Math.cos(a) * i * 0.3, 1 + Math.sin(a) * i * 0.42); } x.stroke(); x.restore(); } else {
+          x.fillStyle = o.eyes; x.beginPath(); x.ellipse(ix, 4, 14.5 * q, 21 * q, 0, 0, TAU); x.fill(); x.fillStyle = '#16101c'; x.beginPath(); x.ellipse(ix, 4, 8.6 * q, 14 * q, 0, 0, TAU); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(ix + 4, -5, 4.6, 6.4, 0, 0, TAU); x.fill(); x.restore(); }
           x.strokeStyle = line; x.lineWidth = o.fem ? 6 : 3.6; x.beginPath(); x.ellipse(0, 0, w + 0.6, h + 0.6, 0, Math.PI * (o.fem ? 1.04 : 1.12), Math.PI * (o.fem ? 1.96 : 1.88)); x.stroke();
           if (o.fem) { x.lineWidth = 5; for (const [u, v, a, b] of [[w - 2, -15, w + 9, -23], [w + 1, -6, w + 11, -10]]) { x.beginPath(); x.moveTo(s * u, v); x.lineTo(s * a, b); x.stroke(); } }
         }
@@ -119,6 +120,7 @@
         b.use('tweed', '#d8c8ac'); b.at(M.trs(0, 0.092, 0.142, 0, 0.3), () => b.ball(0, 0, 0, 0.158, 0.018, 0.128, 24, 10, { tu: 5, tv: 1, def: (d, q) => [q[0], q[1] - Math.abs(d[0]) * Math.abs(d[0]) * 0.02, Math.max(-0.02, q[2])] }));
       }
     });
+    if (o.extra) o.extra(b, { one, hd, Y, tz, tw, sx, sw, HIP, L, J, lock, skull, M });
     return { meshes: b.finish(true), piv, par: PAR, face: fm, H: HY + 0.2 * hs, eye: HY - 0.02, hand: [[sx + 0.08, Y(0.735), 0.012], [-sx - 0.08, Y(0.735), 0.012]] };
   }
 
@@ -221,6 +223,7 @@
     roll: () => ({ 1: [0.9, 0, 0], 2: [0.7, 0, 0], 3: [-1.1, 0, 0.3], 4: [-1.6, 0, 0], 6: [-1.1, 0, -0.3], 7: [-1.6, 0, 0], 9: [-1.9, 0, 0.1], 10: [2.1, 0, 0], 12: [-1.9, 0, -0.1], 13: [2.1, 0, 0], off: [0, -0.32, 0] }),
     hurt: () => ({ 1: [-0.35, 0.2, 0], 2: [-0.3, 0, 0.1], 3: [-0.6, 0, 1.0], 4: [-0.7, 0, 0], 6: [-0.6, 0, -1.0], 7: [-0.7, 0, 0], 9: [-0.35, 0, 0.12], 10: [0.5, 0, 0], 12: [0.2, 0, -0.12], 13: [0.5, 0, 0], off: [0, -0.05, 0] }),
     down: () => ({ 0: [-1.45, 0, 0], 2: [-0.1, 0.5, 0], 3: [-0.2, 0, 1.2], 6: [-0.2, 0, -1.2], 9: [-0.1, 0, 0.18], 12: [-0.3, 0, -0.15], 13: [0.5, 0, 0], off: [0, -0.72, 0] }),
+    phone: (t) => ({ 1: [0.05, 0, 0], 2: [0.34, 0.12, 0], 3: [0.05, 0, 0.12], 6: [-0.62, 0.22, -0.08], 7: [-1.25 + s(t * 9) * 0.02, 0, 0], off: [0, s(t * 2.4) * 0.006, 0] }),
     hold: (t) => ({ 1: [-0.1, 0, 0], 2: [-0.35, 0, 0], 3: [0, 0, 2.42], 4: [-0.15, 0, 0], 6: [0, 0, -2.42], 7: [-0.15, 0, 0], 9: [0, 0, 0.08], 12: [0, 0, -0.08], off: [0, s(t * 3) * 0.008, 0] }),
     talk: (t, e = 1) => ({ 1: [0.03, s(t * 1.7) * 0.06, 0], 2: [s(t * 5.2) * 0.05 * e, s(t * 1.4) * 0.12, s(t * 2.1) * 0.05], 3: [-0.35 - s(t * 2.6) * 0.2 * e, 0, 0.16], 4: [-1.15 + s(t * 3.1) * 0.28 * e, 0, 0], 6: [0.02, 0, -0.13], 7: [-0.3, 0, 0], 9: [0, 0, 0.05], 12: [0, 0, -0.05], 15: [s(t * 1.3) * 0.05, 0, 0], off: [0, s(t * 2.2) * 0.006, 0] }),
     throwy: (t) => { const w = E.smooth(0, 0.3, t), h = E.smooth(0.3, 0.6, t); return { 1: [-0.2 * w + 0.5 * h, 0, 0], 3: [-2.4 * w + 1.4 * h, 0, -0.1], 4: [-0.7 * w, 0, 0], 6: [-2.4 * w + 1.4 * h, 0, 0.1], 7: [-0.7 * w, 0, 0], 9: [-0.3, 0, 0], 10: [0.3, 0, 0], 12: [0.3, 0, 0] }; },
