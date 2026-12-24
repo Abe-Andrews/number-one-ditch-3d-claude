@@ -71,7 +71,7 @@
   }
   A.play = (n) => {
     if (!ctx) { A.want = n; return; } if (A.cur === n) return; A.cur = n; song = null; if (el) { el.pause(); el = null; }
-    if (n === 'golden') { el = new Audio('assets/music/golden-hour.m4a'); el.loop = true; el.volume = muted ? 0 : 0.6; el.play().catch(() => {}); } else if (n) { song = TUNES[n] || TUNES.home; step = 0; next = ctx.currentTime + 0.1; }
+    if (n === 'golden') { el = new Audio('../assets/music/golden-hour.m4a'); el.loop = true; el.volume = muted ? 0 : 0.6; el.play().catch(() => {}); } else if (n) { song = TUNES[n] || TUNES.home; step = 0; next = ctx.currentTime + 0.1; }
   };
   A.start = () => { init(); if (A.want) { const w = A.want; A.want = null; A.play(w); } };
   // a note in the corner while the sound's off, so an accidental M is never a mystery
