@@ -56,6 +56,7 @@
     for (const [s, h] of [[1, 9], [-1, 12]]) {
       const X = s * 0.088, X2 = s * 0.104, p = o.pants, bare = o.dress || o.shorts, fat = LW * (k.legw || 1);
       if (bare) { b.use('skin', o.skin); b.tube([[X, HIP - 0.04, 0, 0.072], [X2, 0.62 * L, 0.004, 0.066], [X2, 0.46 * L, 0.006, 0.058], [X2, 0.32 * L, -0.004, 0.056], [X2, 0.08, 0, 0.046]], 12, { bones: [[0, h, 0.4], [h, h, 1], [h, h + 1, 0.5], [h + 1, h + 1, 1], [h + 1, h + 2, 0.5]] }); } else { b.use(p.mat || 'satin', p.col || '#ffffff'); b.tube([[X * 0.9, HIP + 0.02, 0, 0.082 * fat, 0.094 * fat], [X, 0.74 * L, 0, 0.082 * fat], [X2, 0.52 * L, 0.004, 0.07 * fat], [X2, 0.43 * L, 0.004, 0.067 * fat], [X2, 0.29 * L, -0.002, 0.068 * fat], [X2, 0.12, 0, 0.072 * fat], [X2, 0.105, 0, 0.06 * fat]], 12, { bones: [[0, h, 0.75], [h, h, 1], [h, h + 1, 0.8], [h, h + 1, 0.25], [h + 1, h + 1, 1], [h + 1, h + 1, 1], [h + 1, h + 1, 1]], tu: 1, tv: 2 }); }
+      if (o.shorts) { b.use(p.mat || 'satin', p.col); b.tube([[X * 0.9, HIP + 0.02, 0, 0.086 * fat, 0.098 * fat], [X, 0.8 * L, 0, 0.088 * fat], [X2, 0.66 * L, 0.004, 0.09 * fat], [X2 + s * 0.004, 0.55 * L, 0.006, 0.096 * fat], [X2, 0.55 * L, 0.006, 0.07 * fat]], 14, { bones: [[0, h, 0.75], [h, h, 1], [h, h, 1], [h, h, 1], [h, h, 1]], cap1: false, tu: 1, tv: 2 }); if (o.socks) { one(h + 1); b.use('satin', o.socks); b.tube([[X2, 0.1, 0, 0.062 * fat], [X2, 0.24, 0, 0.066 * fat]], 14, { cap0: false }); } }
       one(h + 2); const sh = o.shoes; b.at(M.mul(M.tr(X2, 0, 0), M.sc(SH)), () => {
         if (sh.sandal) { b.use('skin', o.skin); b.ball(0, 0.038, 0.03, 0.044, 0.036, 0.088, 14, 9); b.use('satin', sh.col); b.tube([[0, 0, 0.026, 0.05, 0.1], [0, 0.018, 0.026, 0.05, 0.1]], 18); b.ball(0, 0.052, 0.062, 0.049, 0.026, 0.018, 12, 7); return; }
         b.use('satin', sh.col); if (sh.boot) { b.tube([[0, 0.045, -0.014, 0.054], [0, 0.09, -0.008, 0.06], [0, sh.boot / SH, -0.002, 0.07]], 18); b.tube([[0, sh.boot / SH - 0.016, -0.002, 0.075], [0, sh.boot / SH + 0.004, -0.002, 0.076]], 18); } b.ball(0, 0.052, 0.03, 0.062, 0.058, 0.108, 18, 12, { def: (d, q) => [q[0] * (d[2] > 0 ? 1.1 : 0.9), Math.max(q[1], -0.04), q[2]] }); b.use('satin', sh.sole || '#e8dcc4'); b.tube([[0, 0, 0.03, 0.068, 0.114], [0, 0.022, 0.03, 0.07, 0.116]], 20, {});
@@ -74,6 +75,8 @@
     if (o.tee) { one(1); b.use('satin', o.tee); b.ball(0, Y(1.315), 0.028, 0.055, 0.04, 0.05, 12, 8); }
     if (o.collar) { one(1); b.use(o.collar.mat || 'satin', o.collar.col || '#ffffff'); for (const s of [-1, 1]) b.at(M.trs(s * 0.048, Y(1.345), 0.045, s * 0.62, 0.62, s * -0.3), () => b.box(-0.04, -0.038, -0.006, 0.036, 0.03, 0.006, 4)); b.tube([[0, Y(1.33), -0.008, 0.075, 0.072], [0, Y(1.375), -0.012, 0.068, 0.066]], 14, { cap0: false, cap1: false, tu: 2, tv: 4 }); }
     if (o.necklace) { one(1); b.use('shiny', o.necklace); for (let i = 0; i < 11; i++) { const a = (i / 10 - 0.5) * 2; b.ball(a * 0.06, Y(1.315) - (1 - a * a) * 0.05, 0.075 + (1 - a * a) * 0.03, 0.006, 0.006, 0.006, 6, 4); } }
+
+    if (o.pack) { one(1); b.use('satin', o.pack); for (const s of [-1, 1]) b.tube(Array.from({ length: 11 }, (_, i) => { const a = (i / 10 - 0.12) * Math.PI * 1.02, sy = Math.sin(a), cy = Math.cos(a); return [s * 0.108 * tw, Y(1.16) + sy * 0.17 * (cy > 0 ? 1 : 1), cy * (tz + 0.022), 0.024, 0.012]; }), 8, { cap0: false, cap1: false }); b.ball(0, Y(1.12), -tz - 0.07, 0.15 * tw, 0.2, 0.095, 20, 14); b.ball(0, Y(1.05), -tz - 0.15, 0.1 * tw, 0.1, 0.04, 16, 10); }
 
     // ---- arms
     for (const [s, h] of [[1, 3], [-1, 6]]) {
@@ -106,6 +109,10 @@
       const g = o.glasses; if (g) { one(2); b.use('matte', g.col); for (const s of [-1, 1]) { const n = 30, rx = g.rx || 0.056, ry = g.ry || 0.058, cx = s * 0.062, cy = g.y || -0.006, pts = []; for (let i = 0; i <= n; i++) { const a = i / n * TAU, e = g.square ? 0.5 : 1, px = cx + Math.pow(Math.abs(Math.cos(a)), e) * Math.sign(Math.cos(a)) * rx; pts.push([px, cy + Math.pow(Math.abs(Math.sin(a)), e) * Math.sign(Math.sin(a)) * ry, 0.198 - px * px * 3.6, (g.w || 0.012) * 0.58]); } b.tube(pts, 8, { cap0: false, cap1: false }); b.beam([s * 0.116, cy + 0.01, 0.15], [s * 0.188, cy + 0.008, -0.02], 0.011); } }
       if (o.beard) { b.use('hair', o.beard); b.ball(0, -0.004, 0.003, 1, 1, 1, 44, 34, { def: (d) => { const q = skull(d), side = Math.abs(d[0]), y = d[1]; const k = E.smooth(-0.35, -0.15, d[2]) * E.smooth(0.08, -0.08, y - (-0.42 + side * 0.62)) * (d[2] > 0.4 ? E.smooth(0.16, 0.34, Math.hypot(side, (y + 0.63) * 1.7)) : 1); return V.mul(q, E.lerp(0.9, 1.055, k)); }, tu: 6, tv: 2 }); for (const s of [-1, 1]) b.at(M.trs(s * 0.036, -0.079, 0.172, 0, 0, s * -0.25), () => b.ball(0, 0, 0, 0.044, 0.018, 0.02, 12, 8)); }
       if (o.earring) { b.use('shiny', o.earring); for (const s of [-1, 1]) b.ball(s * 0.192, -0.084, -0.005, 0.015, 0.02, 0.015, 10, 8); }
+      if (o.hat === 'ball') { // a ball cap: a dome, a curved brim, and a patch on the front
+        const cc = o.cap; one(2); b.use('satin', cc.col); b.ball(0, 0.052, -0.012, 0.2, 0.172, 0.205, 32, 18, { def: (d, q) => [q[0], Math.max(q[1], -0.012), q[2]] }); b.use('satin', cc.brim || cc.col); b.at(M.trs(0, 0.062, 0.15, 0, 0.16), () => b.ball(0, 0, 0, 0.15, 0.012, 0.15, 26, 10, { def: (d, q) => [q[0], q[1] - d[0] * d[0] * 0.038, Math.max(-0.03, q[2])] })); b.use('satin', cc.brim || cc.col); b.ball(0, 0.226, -0.012, 0.018, 0.01, 0.018, 9, 6);
+        if (cc.patch) { b.use('satin', cc.patch); b.at(M.trs(0, 0.132, 0.168, 0, -0.42), () => b.ball(0, 0, 0, 0.062, 0.04, 0.014, 18, 10)); if (cc.patch2) { b.use('satin', cc.patch2); b.at(M.trs(0, 0.13, 0.181, 0, -0.42), () => b.tube([[-0.036, -0.012, 0, 0.006], [-0.014, 0.014, 0.002, 0.006], [0.004, -0.002, 0.002, 0.006], [0.016, 0.01, 0.002, 0.006], [0.036, -0.012, 0, 0.006]], 6)); } }
+      }
       if (o.hat === 'flat') { // Nate's tweed flat cap
         b.use('tweed', '#ffffff'); one(2);
         b.at(M.trs(0, 0.122, -0.01, 0, 0.15), () => { b.ball(0, 0, 0, 0.209, 0.096, 0.232, 34, 18, { tu: 5, tv: 2, def: (d, q) => { const f = Math.max(0, d[2]); return [q[0] * (1 - f * 0.1), q[1] * (d[1] < 0 ? 0.42 : 1) - f * f * 0.02 + (d[1] > 0 ? Math.max(0, -d[2]) * 0.012 : 0), q[2]]; } }); b.use('matte', '#6a4e2c'); b.ball(0, 0.097, 0, 0.018, 0.009, 0.014, 8, 5); });
@@ -146,7 +153,7 @@
   };
 
   // ================================================================ critters
-  const crit = (bones, f) => () => { const b = new MB(); b.one = (i) => { b.bone = [i, i, 1]; }; f(b); return { meshes: b.finish(true), piv: bones.map((q) => q.slice(1)), par: bones.map((q) => q[0]) }; };
+  C.person = person; C.bz = bz; C.mix3 = mix3; const crit = C.crit = (bones, f) => () => { const b = new MB(); b.one = (i) => { b.bone = [i, i, 1]; }; f(b); return { meshes: b.finish(true), piv: bones.map((q) => q.slice(1)), par: bones.map((q) => q[0]) }; };
   Object.assign(C.defs, {
     // bones: root, stem, head, top jaw, bottom jaw
     snapdragon: crit([[-1, 0, 0, 0], [0, 0, 0.45, 0], [1, 0, 0.95, 0], [2, 0, 1.12, -0.12], [2, 0, 1.12, -0.12]], (b) => {

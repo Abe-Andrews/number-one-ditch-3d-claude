@@ -74,7 +74,7 @@
     for (let y = 0; y <= 4; y++) for (let x = 13; x <= 18; x++) { if (!(x === 13 || x === 18 || y === 0 || y === 4) || x === 16 && y === 4) continue; at('hedge', X(x + 0.5), Z(y + 0.5), (x + y) % 2 ? Math.PI : 0, null, { s: 1.08 }); } for (const [a, c, d, e] of [[13, 0, 19, 1], [13, 4, 16, 5], [17, 4, 19, 5], [13, 1, 14, 4], [18, 1, 19, 4]]) box(X(a), Z(c), X(d), Z(e), 2.2); C.gate = { box: box(X(16), Z(4.3), X(17), Z(4.7), 2.2), m: at('gardenGate', X(16.5), Z(4.5)) }; C.gate.items = W.items.slice(-W.model('gardenGate').length);
     at('stoneBench', X(15), Z(1.5), 0, [0.8, 0.3], { top: 0.6 }); at('birdbath', X(16.5), Z(2.5), 0, 0.5, { top: 1 }); at('gnome', X(17.5), Z(3.4), -0.6, 0.2, { top: 0.7 });
     W.index(); W.groundMesh(terrain, 0.35);
-    for (const [x, z, a, c] of TRAPS) W.patch('sand', '#ffffff', x, z, (t) => { const k = 1 + Math.sin(t * 3 + x) * 0.08; return [a * k, c * k]; }, 0.015);
+    for (const [x, z, a, c] of TRAPS) W.patch('sand', '#e6d2a4', x, z, (t) => { const k = 1 + Math.sin(t * 3 + x) * 0.08; return [a * k, c * k]; }, 0.12);
     plants();
   }
 
@@ -88,6 +88,8 @@
     for (let i = 0; i < 26; i++) { const z = -29 + i * 2.4 + r(), x = X(9.6) + r() * 4.2; if (Math.abs(z - Z(13)) < 3.4 || !clear(x, z)) continue; W.tree(i % 3 ? O[i % 4] : P[i % 3], x, z, 0.8 + r() * 0.35, 0.36); }
     // past the edges
     W.ring(61, 620, 48, 78, (x, z) => (x > 43.5 && x < 90 || z < -33 && x > -24 || z > 34 && roadD(x, z) > 2 && x > -22 || x < -66 || x < -30 && Math.abs(z) > 44) && !(x > 50 && Math.abs(z - 8) < 48 && x < 68) && roadD(x, z) > 1.5 && rectD(x, z, -20, -37, 0, -20) > 3);
+    // the thicket along the fairway (too thick to get through), and the gap Romulus finds
+    for (let z = -29; z < 29.5; z += 1.05) for (let k = 0; k < 2; k++) { const x = X(10.2) + k * 1.05 + Math.sin(z * 1.7 + k) * 0.25, gz = Math.abs(z - Z(13.7)); if (gz < 1.0) continue; W.bush(k ? 'boxwood' : (Math.round(z * 3) % 7 ? 'boxwood' : 'azalea'), x, z + k * 0.5, (gz < 2.4 ? 2.1 : 1.6) + r() * 0.5, false); } for (const [q, w] of [[-2.0, 1], [2.1, 2]]) W.tree(O[w], X(10.4), Z(13.7) + q, 0.92, 0.4); W.bush('boxwood', X(9.2), Z(13.7), 2.2, false); C.gap = [X(11.6), Z(13.7)];
     // hedges and beds by the doors
     const B = (n, x, y, s = 1) => W.bush(n, X(x + 0.5), Z(y + 0.45), s); for (const x of [18, 19, 20, 21, 25.6, 27, 29]) B('boxwood', x, 18, 1.08); for (const x of [22, 26.3, 28]) B('azalea', x, 18, 1); for (const y of [6, 8, 11]) B('boxwood', 30, y, 1.05); for (const y of [7, 12]) B('azalea', 30, y, 1); for (const x of [19, 21, 23]) B('boxwood', x, 6, 1.05); for (const x of [17, 18]) B('boxwood', x, 30.2, 1.05); for (const x of [32, 34, 36]) if (clear(X(x), Z(30))) B('boxwood', x, 30);
     for (let y = 5; y <= 38; y++) for (let x = 44 + (y % 2); x <= 53; x += 2) if (y % 4 === 1 && !(y > 21 && x < 46) && clear(X(x), Z(y), 0.6)) W.bush((x + y) % 6 ? 'boxwood' : 'azalea', X(x + 0.5), Z(y + 0.5), 1.1);
@@ -109,6 +111,6 @@
     gold: { sun: sun(-68, 17), sunC: [2.6, 1.55, 0.75], skyA: [0.70, 0.60, 0.78], gndA: [0.42, 0.33, 0.2], fog: [0.94, 0.62, 0.42], fogSun: [1.7, 0.95, 0.42], fogR: [26, 110], zen: [0.2, 0.3, 0.6], hor: [1.05, 0.62, 0.38], cloudL: [1.7, 1.0, 0.62], cloudD: [0.55, 0.4, 0.5], sunD: [2.6, 1.6, 0.8], cov: [0.44], expo: 0.88, bloom: 0.18, bloomT: 1.8, sat: 1.1, rays: 0.36, lamp: 1.3 },
   };
   C.times = times;
-  const limit = (p) => { let hit = false; if (p[0] > MR - 3.6) { const near = Math.abs(p[2] - Z(2.5)) < 2.6; if (!near || p[0] > MR + 1) { p[0] = near ? MR + 1 : MR - 3.6; hit = true; } } return hit; };
+  const limit = (p) => { let hit = false; if (p[0] < X(11.7) && !C.through) { p[0] = X(11.7); hit = true; } if (p[0] > MR - 3.6) { const near = Math.abs(p[2] - Z(2.5)) < 2.6; if (!near || p[0] > MR + 1) { p[0] = near ? MR + 1 : MR - 3.6; hit = true; } } return hit; };
   W.area('street', { tex: ['concrete', 'asphalt', 'mulch'], mow: [1.02, 1.22, 0.86, 3], terrain, times, time: 'day', edge: [-45.5, -28.6, 40, 29], limit, build() { W.splat(paint); build(); }, plan: () => [[...B1, '#e8d8b0'], [...B2, '#d8c8a4'], [...TD, '#c89c74'], [X(13), Z(0), X(19), Z(5), '#3f7a38']] });
 }());
